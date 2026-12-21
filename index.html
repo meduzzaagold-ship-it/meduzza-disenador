@@ -8,33 +8,134 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f7f4ef;color:#292622;font-family:Arial,sans-serif}
-header{padding:25px;text-align:center;background:#252321;color:#e6d4b2}
-header h1{letter-spacing:8px;margin:0;font-size:25px}
-header p{font-size:11px;letter-spacing:3px}
-main{max-width:1100px;margin:30px auto;padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
-section{background:white;padding:24px;border:1px solid #e9e2d8;border-radius:12px}
-h2{font-size:17px;letter-spacing:1px;margin-top:0}
-h3{font-size:14px;margin-top:24px}
-label{display:block;font-size:13px;margin:12px 0 6px}
-input,select{width:100%;padding:11px;border:1px solid #ddd5ca;border-radius:7px;background:#fff;font-size:14px}
-button{padding:11px 15px;border:0;border-radius:7px;background:#292622;color:white;cursor:pointer;margin-top:10px}
-button:hover{background:#806b4d}
-.colors{display:flex;gap:15px;flex-wrap:wrap}
-.colors label{display:flex;align-items:center;gap:5px}
-.colors input{width:auto}
-.preview{min-height:290px;display:flex;align-items:center;justify-content:center;background:#faf8f4;border-radius:12px;padding:10px}
-.preview svg{width:100%;max-width:330px;height:auto}
-#items{display:flex;flex-direction:column;gap:8px;margin-top:15px}
-.item{padding:10px;background:#f7f4ef;border-radius:7px;font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.item button{margin:0;padding:5px 9px;background:#8c4545}
-.note{font-size:12px;color:#777;line-height:1.5}
-.whatsapp{background:#287b50;width:100%;padding:14px;font-size:14px;font-weight:bold}
-.whatsapp:hover{background:#1d613d}
-.full{grid-column:1/-1}
-@media(max-width:700px){
- main{grid-template-columns:1fr;margin:10px auto}
- .full{grid-column:auto}
+body{
+  margin:0;
+  background:#f7f4ef;
+  color:#292622;
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:25px;
+  text-align:center;
+  background:#252321;
+  color:#d8c19a;
+}
+header h1{
+  margin:0;
+  letter-spacing:5px;
+}
+header p{margin:8px 0 0;color:#eee}
+main{
+  max-width:950px;
+  margin:25px auto;
+  padding:0 15px;
+}
+.card{
+  background:white;
+  border:1px solid #e8e0d4;
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:18px;
+}
+h2{
+  font-size:19px;
+  margin-top:0;
+  color:#766044;
+}
+label{
+  display:block;
+  margin:14px 0 7px;
+  font-weight:bold;
+  font-size:14px;
+}
+select,input{
+  width:100%;
+  padding:12px;
+  border:1px solid #d8d0c5;
+  border-radius:8px;
+  background:white;
+  font-size:15px;
+}
+.checks{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-top:10px;
+}
+.checks label{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-weight:normal;
+  margin:0;
+}
+.checks input{width:auto}
+button{
+  border:0;
+  border-radius:8px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-weight:bold;
+  background:#292622;
+  color:white;
+}
+button:hover{opacity:.85}
+.add{
+  width:100%;
+  margin-top:15px;
+  background:#9b805c;
+}
+.preview{
+  height:380px;
+  overflow:hidden;
+  padding:0;
+  border-radius:12px;
+  background:#f7f4ef;
+}
+#visor3d canvas{
+  width:100%;
+  height:100%;
+  display:block;
+}
+.controls{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+.controls button{
+  background:#e9dfd0;
+  color:#292622;
+}
+.material{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid #eee;
+  font-size:14px;
+}
+.material button{
+  padding:7px 10px;
+  background:#a34d45;
+}
+#summary{
+  line-height:1.7;
+  font-size:14px;
+}
+.whatsapp{
+  width:100%;
+  background:#267b4b;
+  margin-top:15px;
+  font-size:16px;
+}
+small{color:#777}
+@media(max-width:600px){
+  main{margin:15px auto}
+  .card{padding:16px}
+  .preview{height:320px}
 }
 </style>
 </head>
@@ -42,431 +143,364 @@ button:hover{background:#806b4d}
 <body>
 
 <header>
-<h1>MEDUZZA</h1>
-<p>DISEÑA TU PROPIA MANILLA</p>
+  <h1>MEDUZZA</h1>
+  <p>Diseña una pieza única</p>
 </header>
-<div class="preview" id="visor3d" style="height:380px; overflow:hidden; padding:0;">
-</div>
 
-<div style="display:flex;justify-content:center;gap:8px;margin-top:10px">
-  <button type="button" onclick="girarManilla(-1)">↶ Girar</button>
-  <button type="button" onclick="girarManilla(1)">Girar ↷</button>
-  <button type="button" onclick="reiniciarManilla()">Reiniciar</button>
-</div>
 <main>
 
-<section>
-<h2>PERSONALIZA TU DISEÑO</h2>
+<section class="card">
+  <h2>1. Personaliza tu manilla</h2>
 
-<h3>1. Tipo de tejido</h3>
-<select id="weave">
-<option>Zigzag</option>
-<option>Macramé</option>
-<option>Macramé doble</option>
-<option>ADN</option>
-<option>Nudos de protección</option>
-</select>
+  <label for="weave">Tipo de tejido</label>
+  <select id="weave">
+    <option value="Zigzag">Zigzag</option>
+    <option value="Macramé">Macramé</option>
+    <option value="Macramé doble">Macramé doble</option>
+    <option value="ADN">ADN</option>
+    <option value="Nudos de protección">Nudos de protección</option>
+  </select>
 
-<h3>2. Color del hilo</h3>
-<p class="note">Puedes elegir uno o combinar máximo dos colores.</p>
+  <label>Color del hilo (máximo 2)</label>
+  <div class="checks" id="threadOptions">
+    <label><input type="checkbox" value="Rojo"> Rojo</label>
+    <label><input type="checkbox" value="Blanco"> Blanco</label>
+    <label><input type="checkbox" value="Negro"> Negro</label>
+  </div>
 
-<div class="colors">
-<label><input type="checkbox" name="thread" value="Rojo"> Rojo</label>
-<label><input type="checkbox" name="thread" value="Blanco"> Blanco</label>
-<label><input type="checkbox" name="thread" value="Negro"> Negro</label>
-</div>
-
-<h3>3. Agregar balines</h3>
-
-<select id="beadType">
-<option>Balin X</option>
-<option>Balin Diamantado 18K</option>
-<option>Balin Diamantado Rosado</option>
-<option>Balin Italiano</option>
-<option>Balin Lisa</option>
-<option>Balin liso rosado</option>
-<option>Balín MC</option>
-</select>
-
-<select id="beadSize">
-<option>3 mm</option>
-<option>4 mm</option>
-<option>5 mm</option>
-<option>6 mm</option>
-<option>7 mm</option>
-<option>8 mm</option>
-</select>
-
-<label>Cantidad</label>
-<input id="beadQty" type="number" min="1" value="1">
-<button onclick="addItem('Balin')">Agregar balines</button>
-
-<h3>4. Agregar neoprenos</h3>
-
-<select id="neoType">
-<option>Neopreno liso</option>
-<option>Neopreno ranurado</option>
-</select>
-
-<select id="neoColor">
-<option>Amarillo</option>
-<option>Azul Petróleo</option>
-<option>Azul Rey</option>
-<option>Beige</option>
-<option>Blanco</option>
-<option>Lila</option>
-<option>Negro</option>
-<option>Rojo</option>
-<option>Rosado</option>
-<option>Verde</option>
-</select>
-
-<select id="neoSize">
-<option>4 mm</option>
-<option>6 mm</option>
-<option>8 mm</option>
-</select>
-
-<label>Cantidad</label>
-<input id="neoQty" type="number" min="1" value="1">
-<button onclick="addItem('Neopreno')">Agregar neoprenos</button>
-
-<h3>5. Agregar dijes</h3>
-
-<label>Código del dije</label>
-<input id="charmCode" placeholder="Ejemplo: D01">
-
-<label>Cantidad</label>
-<input id="charmQty" type="number" min="1" value="1">
-<button onclick="addItem('Dije')">Agregar dije</button>
-
-<h3>6. Medida de muñeca</h3>
-<input id="wrist" type="number" min="1" step="0.1" placeholder="Medida en centímetros">
-
+  <label for="wrist">Medida de la muñeca (cm)</label>
+  <input id="wrist" type="number" min="10" max="30" step="0.1" placeholder="Ej: 16.5">
 </section>
 
-<section>
+<section class="card">
+  <h2>2. Agrega balines</h2>
 
-<h2>VISTA PREVIA DE TU MANILLA</h2>
+  <label for="beadType">Tipo de balín</label>
+  <select id="beadType">
+    <option value="Balin X">Balin X</option>
+    <option value="Balin Diamantado 18K">Balin Diamantado 18K</option>
+    <option value="Balin Diamantado Rosado">Balin Diamantado Rosado</option>
+    <option value="Balin Italiano">Balin Italiano</option>
+    <option value="Balin Lisa">Balin Lisa</option>
+    <option value="Balin liso rosado">Balin liso rosado</option>
+    <option value="Balín MC">Balín MC</option>
+  </select>
 
-<div class="preview">
-<svg id="braceletPreview" viewBox="0 0 340 280" role="img" aria-label="Vista previa de la manilla">
-<ellipse cx="170" cy="130" rx="88" ry="88" fill="none" stroke="#d7c6a6" stroke-width="16"/>
-<text x="170" y="250" text-anchor="middle" fill="#777" font-size="11">Tu manilla aparecerá aquí</text>
-</svg>
-</div>
+  <label for="beadSize">Tamaño</label>
+  <select id="beadSize">
+    <option>3</option>
+    <option>4</option>
+    <option>5</option>
+    <option>6</option>
+    <option>7</option>
+    <option>8</option>
+  </select>
 
-<p class="note">La ilustración es una representación aproximada de tu diseño. Los materiales y colores cambiarán según tus elecciones.</p>
+  <label for="beadQty">Cantidad</label>
+  <input id="beadQty" type="number" min="1" value="1">
 
-<h2>LISTA DE MATERIALES</h2>
-<div id="items">
-<p class="note">Todavía no has agregado materiales.</p>
-</div>
-
-<h3>RESUMEN DEL DISEÑO</h3>
-<p id="summary" class="note">Selecciona tus opciones para comenzar.</p>
-
-<button class="whatsapp" onclick="sendWhatsApp()">
-Enviar diseño por WhatsApp
-</button>
-
-<p class="note">MEDUZZA confirmará contigo los detalles y la cotización.</p>
-
+  <button class="add" type="button" id="addBead">Agregar balines</button>
 </section>
+
+<section class="card">
+  <h2>3. Agrega neoprenos</h2>
+
+  <label for="neoType">Tipo de neopreno</label>
+  <select id="neoType">
+    <option value="Neopreno liso">Neopreno liso</option>
+    <option value="Neopreno ranurado">Neopreno ranurado</option>
+  </select>
+
+  <label for="neoColor">Color</label>
+  <select id="neoColor">
+    <option>Amarillo</option>
+    <option>Azul Petróleo</option>
+    <option>Azul Rey</option>
+    <option>Beige</option>
+    <option>Blanco</option>
+    <option>Lila</option>
+    <option>Negro</option>
+    <option>Rojo</option>
+    <option>Rosado</option>
+    <option>Verde</option>
+  </select>
+
+  <label for="neoSize">Tamaño</label>
+  <select id="neoSize">
+    <option>4</option>
+    <option>6</option>
+    <option>8</option>
+  </select>
+
+  <label for="neoQty">Cantidad</label>
+  <input id="neoQty" type="number" min="1" value="1">
+
+  <button class="add" type="button" id="addNeo">Agregar neoprenos</button>
+</section>
+
+<section class="card">
+  <h2>4. Agrega dijes</h2>
+
+  <label for="charmCode">Código del dije</label>
+  <input id="charmCode" type="text" placeholder="Ej: D01">
+
+  <label for="charmQty">Cantidad</label>
+  <input id="charmQty" type="number" min="1" value="1">
+
+  <button class="add" type="button" id="addCharm">Agregar dije</button>
+</section>
+
+<section class="card">
+  <h2>5. Vista previa de tu diseño</h2>
+
+  <div class="preview" id="visor3d"></div>
+
+  <div class="controls">
+    <button type="button" id="turnLeft">↶ Girar</button>
+    <button type="button" id="turnRight">Girar ↷</button>
+    <button type="button" id="resetView">Reiniciar</button>
+  </div>
+  <small>Arrastra la manilla para girarla. Usa la rueda del ratón para acercar o alejar.</small>
+</section>
+
+<section class="card">
+  <h2>6. Materiales seleccionados</h2>
+  <div id="materialsList">
+    <small>Aún no has agregado materiales.</small>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Resumen del diseño</h2>
+  <div id="summary">Completa los datos para ver tu diseño.</div>
+
+  <button class="whatsapp" type="button" id="sendOrder">
+    Enviar diseño por WhatsApp
+  </button>
+</section>
+
 </main>
 
-<script>
-const materials=[];
+<script type="module">
+import { crearVisor3D } from './visor3d.js';
 
-const threadColors={
- Rojo:'#c52f35',
- Blanco:'#f5f2e9',
- Negro:'#292622'
-};
+const visor = crearVisor3D(document.getElementById('visor3d'));
+const materials = [];
 
-const neoColors={
- Amarillo:'#e9c43d',
- 'Azul Petróleo':'#176878',
- 'Azul Rey':'#244bba',
- Beige:'#d4bd9d',
- Blanco:'#f4f0e8',
- Lila:'#b99acb',
- Negro:'#292622',
- Rojo:'#c52f35',
- Rosado:'#e99eb6',
- Verde:'#57936b'
-};
+const $ = id => document.getElementById(id);
 
-function escapeSvg(value){
- return String(value).replace(/[&<>"']/g,char=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&apos;'
- })[char]);
+function selectedThreads(){
+  return [...document.querySelectorAll('#threadOptions input:checked')]
+    .map(input => input.value);
 }
 
-document.querySelectorAll('input[name="thread"]').forEach(input=>{
- input.addEventListener('change',()=>{
-  const selected=[...document.querySelectorAll('input[name="thread"]:checked')];
-
-  if(selected.length>2){
-   input.checked=false;
-   alert('Solo puedes elegir máximo dos colores.');
+function addMaterial(type, name, size, color, quantity){
+  if(!Number.isInteger(quantity) || quantity < 1){
+    alert('Ingresa una cantidad válida.');
+    return;
   }
+
+  materials.push({
+    type,
+    name,
+    size,
+    color,
+    quantity
+  });
 
   update();
- });
-});
+}
 
-document.getElementById('weave').addEventListener('change',update);
-document.getElementById('wrist').addEventListener('input',update);
+function addBead(){
+  addMaterial(
+    'Balín',
+    $('beadType').value,
+    $('beadSize').value + ' mm',
+    'Dorado',
+    Number($('beadQty').value)
+  );
+}
 
-[
- 'beadType','beadSize','beadQty',
- 'neoType','neoColor','neoSize','neoQty',
- 'charmCode','charmQty'
-].forEach(id=>{
- document.getElementById(id).addEventListener('input',update);
- document.getElementById(id).addEventListener('change',update);
-});
+function addNeo(){
+  addMaterial(
+    'Neopreno',
+    $('neoType').value,
+    $('neoSize').value + ' mm',
+    $('neoColor').value,
+    Number($('neoQty').value)
+  );
+}
 
-function addItem(type){
- let name='',qty=1;
-
- if(type==='Balin'){
-  name=document.getElementById('beadType').value+' '+document.getElementById('beadSize').value;
-  qty=Number(document.getElementById('beadQty').value);
- }
-
- if(type==='Neopreno'){
-  name=document.getElementById('neoType').value+' '+document.getElementById('neoColor').value+' '+document.getElementById('neoSize').value;
-  qty=Number(document.getElementById('neoQty').value);
- }
-
- if(type==='Dije'){
-  const code=document.getElementById('charmCode').value.trim().toUpperCase();
+function addCharm(){
+  const code = $('charmCode').value.trim().toUpperCase();
 
   if(!code){
-   alert('Escribe el código del dije.');
-   return;
+    alert('Escribe el código del dije.');
+    return;
   }
 
-  name='Dije código '+code;
-  qty=Number(document.getElementById('charmQty').value);
- }
+  addMaterial(
+    'Dije',
+    'Dije código ' + code,
+    '',
+    '',
+    Number($('charmQty').value)
+  );
 
- if(!Number.isInteger(qty)||qty<1){
-  alert('Escribe una cantidad válida.');
-  return;
- }
-
- materials.push({type,name,qty});
- update();
+  $('charmCode').value = '';
 }
 
 function removeItem(index){
- materials.splice(index,1);
- update();
+  materials.splice(index,1);
+  update();
 }
 
-function renderBracelet(threads,weave){
- const svg=document.getElementById('braceletPreview');
+function renderMaterials(){
+  const container = $('materialsList');
 
- const cx=170;
- const cy=130;
- const radius=88;
- const circumference=2*Math.PI*radius;
-
- let drawing='';
-
- drawing+=`
- <ellipse cx="${cx}" cy="${cy}" rx="${radius}" ry="${radius}"
- fill="none" stroke="#d9c7a5" stroke-width="17"/>
- <ellipse cx="${cx}" cy="${cy}" rx="${radius}" ry="${radius}"
- fill="none" stroke="#ffffff" stroke-width="2"/>
- `;
-
- const colors=threads.length
-  ?threads.map(t=>threadColors[t])
-  :['#c7b79e'];
-
- colors.forEach((color,index)=>{
-  const dash=circumference/colors.length;
-
-  drawing+=`
-  <circle cx="${cx}" cy="${cy}" r="${radius}"
-  fill="none"
-  stroke="${color}"
-  stroke-width="${colors.length===1?9:7}"
-  stroke-dasharray="${dash} ${circumference-dash}"
-  transform="rotate(${-90+index*360/colors.length} ${cx} ${cy})"/>
-  `;
- });
-
- const weavePatterns={
-  'Zigzag':'#ffffff',
-  'Macramé':'#c6a878',
-  'Macramé doble':'#a88c62',
-  'ADN':'#b7a1c2',
-  'Nudos de protección':'#d4bd9d'
- };
-
- drawing+=`
- <circle cx="${cx}" cy="${cy}" r="79"
- fill="none" stroke="${weavePatterns[weave]}"
- stroke-width="2" stroke-dasharray="3 5"/>
- `;
-
- const units=[];
-
- materials.forEach((material,index)=>{
-  const max=material.type==='Dije'?Math.min(material.qty,8):Math.min(material.qty,36);
-
-  for(let i=0;i<max;i++){
-   units.push({
-    type:material.type,
-    name:material.name,
-    index
-   });
-  }
- });
-
- const total=units.length;
- const visibleUnits=Math.min(total,40);
-
- for(let i=0;i<visibleUnits;i++){
-  const item=units[i];
-  const angle=(i/visibleUnits)*Math.PI*2-Math.PI/2;
-  const x=cx+radius*Math.cos(angle);
-  const y=cy+radius*Math.sin(angle);
-
-  if(item.type==='Balin'){
-   const isPink=item.name.toLowerCase().includes('rosado');
-   const fill=isPink?'#dba1a9':'#d8b56e';
-   const stroke=isPink?'#a96c78':'#98743c';
-
-   drawing+=`
-   <circle cx="${x}" cy="${y}" r="7"
-   fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
-   <circle cx="${x-2}" cy="${y-2}" r="2" fill="#fff" opacity=".75"/>
-   `;
+  if(materials.length === 0){
+    container.innerHTML = '<small>Aún no has agregado materiales.</small>';
+    return;
   }
 
-  if(item.type==='Neopreno'){
-   const colorName=item.name.split(' ')[2]||'Negro';
-   const fill=neoColors[colorName]||'#777';
+  container.innerHTML = '';
 
-   drawing+=`
-   <circle cx="${x}" cy="${y}" r="7"
-   fill="${fill}" stroke="#555" stroke-width="1.2"/>
-   <circle cx="${x-2}" cy="${y-2}" r="1.7" fill="#fff" opacity=".45"/>
-   `;
+  materials.forEach((item,index) => {
+    const row = document.createElement('div');
+    row.className = 'material';
+
+    const description = document.createElement('span');
+    description.textContent =
+      `${item.name} ${item.size} ${item.color} · Cantidad: ${item.quantity}`;
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Quitar';
+    remove.addEventListener('click',() => removeItem(index));
+
+    row.append(description,remove);
+    container.appendChild(row);
+  });
+}
+
+function renderSummary(threads,weave,wrist){
+  const lines = [
+    '<strong>Tejido:</strong> ' + weave,
+    '<strong>Hilo:</strong> ' + (threads.join(' + ') || 'Sin seleccionar'),
+    '<strong>Muñeca:</strong> ' + (wrist ? wrist + ' cm' : 'Sin medida'),
+    '<strong>Materiales:</strong>'
+  ];
+
+  if(materials.length){
+    materials.forEach(item => {
+      lines.push(
+        `• ${item.name} ${item.size} ${item.color} — ${item.quantity}`
+      );
+    });
+  }else{
+    lines.push('Ninguno agregado');
   }
 
-  if(item.type==='Dije'){
-   drawing+=`
-   <polygon points="${x},${y-9} ${x+8},${y} ${x},${y+9} ${x-8},${y}"
-   fill="#d6b36c" stroke="#98743c" stroke-width="1.5"/>
-   <circle cx="${x}" cy="${y}" r="2" fill="#fff3d4"/>
-   `;
-  }
- }
-
- if(total===0){
-  drawing+=`
-  <text x="170" y="247" text-anchor="middle"
-  fill="#777" font-size="11">Agrega materiales para decorar tu manilla</text>
-  `;
- }else if(total>40){
-  drawing+=`
-  <text x="170" y="247" text-anchor="middle"
-  fill="#777" font-size="11">Se muestran hasta 40 piezas en la vista previa</text>
-  `;
- }
-
- svg.innerHTML=drawing;
+  $('summary').innerHTML = lines.join('<br>');
 }
 
 function update(){
- const threads=[...document.querySelectorAll('input[name="thread"]:checked')]
-  .map(x=>x.value);
+  const threads = selectedThreads();
+  const weave = $('weave').value;
+  const wrist = $('wrist').value;
 
- const weave=document.getElementById('weave').value;
- const wrist=document.getElementById('wrist').value;
- const list=document.getElementById('items');
+  renderMaterials();
+  renderSummary(threads,weave,wrist);
 
- list.innerHTML='';
-
- if(materials.length===0){
-  list.innerHTML='<p class="note">Todavía no has agregado materiales.</p>';
- }else{
-  materials.forEach((m,i)=>{
-   const div=document.createElement('div');
-   div.className='item';
-
-   const span=document.createElement('span');
-   span.textContent=m.qty+' × '+m.name;
-
-   const btn=document.createElement('button');
-   btn.textContent='Quitar';
-   btn.onclick=()=>removeItem(i);
-
-   div.append(span,btn);
-   list.append(div);
+  visor.actualizar({
+    threads,
+    weave,
+    wrist: Number(wrist) || 16,
+    materials
   });
- }
-
- document.getElementById('summary').textContent=
-  'Tejido: '+weave+
-  ' | Hilo: '+(threads.join(' + ')||'Sin elegir')+
-  ' | Muñeca: '+(wrist?wrist+' cm':'Sin indicar')+
-  ' | Materiales: '+materials.length;
-
- renderBracelet(threads,weave);
 }
 
 function sendWhatsApp(){
- const threads=[...document.querySelectorAll('input[name="thread"]:checked')]
-  .map(x=>x.value);
+  const threads = selectedThreads();
+  const weave = $('weave').value;
+  const wrist = Number($('wrist').value);
 
- const wrist=document.getElementById('wrist').value;
+  if(threads.length === 0){
+    alert('Selecciona al menos un color de hilo.');
+    return;
+  }
 
- if(!threads.length){
-  alert('Elige el color del hilo.');
-  return;
- }
+  if(threads.length > 2){
+    alert('Solo puedes elegir máximo dos colores de hilo.');
+    return;
+  }
 
- if(!wrist||Number(wrist)<=0){
-  alert('Indica la medida de tu muñeca.');
-  return;
- }
+  if(!wrist || wrist < 10 || wrist > 30){
+    alert('Ingresa una medida de muñeca válida en centímetros.');
+    return;
+  }
 
- if(!materials.length){
-  alert('Agrega al menos un material.');
-  return;
- }
+  if(materials.length === 0){
+    alert('Agrega al menos un material a tu diseño.');
+    return;
+  }
 
- let message='¡Hola MEDUZZA! Quiero cotizar esta manilla personalizada:\n\n';
+  let message =
+    'Hola MEDUZZA. Quiero cotizar esta manilla personalizada:%0A';
 
- message+='Tejido: '+document.getElementById('weave').value+'\n';
- message+='Hilo: '+threads.join(' y ')+'\n';
- message+='Medida de muñeca: '+wrist+' cm\n\n';
+  message += '%0ATejido: ' + weave;
+  message += '%0AHilo: ' + threads.join(' y ');
+  message += '%0AMedida de muñeca: ' + wrist + ' cm';
 
- message+='MATERIALES:\n';
+  materials.forEach(item => {
+    message += '%0A- ' + item.name;
 
- materials.forEach(m=>{
-  message+=m.qty+' x '+m.name+'\n';
- });
+    if(item.size) message += ' ' + item.size;
+    if(item.color) message += ' (' + item.color + ')';
 
- message+='\nQuedo atento a la cotización. ¡Gracias!';
+    message += ' x ' + item.quantity;
+  });
 
- const phone='573116472292';
- const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+  const phone = '573116472292';
+  const url = 'https://wa.me/' + phone + '?text=' + message;
 
- window.open(url,'_blank');
+  window.open(url,'_blank');
 }
+
+document.querySelectorAll('#threadOptions input').forEach(input => {
+  input.addEventListener('change',() => {
+    const selected = selectedThreads();
+
+    if(selected.length > 2){
+      input.checked = false;
+      alert('Solo puedes combinar máximo dos colores.');
+    }
+
+    update();
+  });
+});
+
+$('weave').addEventListener('change',update);
+$('wrist').addEventListener('input',update);
+
+$('addBead').addEventListener('click',addBead);
+$('addNeo').addEventListener('click',addNeo);
+$('addCharm').addEventListener('click',addCharm);
+$('sendOrder').addEventListener('click',sendWhatsApp);
+
+$('turnLeft').addEventListener('click',() => {
+  visor.grupo.rotation.y -= Math.PI / 4;
+});
+
+$('turnRight').addEventListener('click',() => {
+  visor.grupo.rotation.y += Math.PI / 4;
+});
+
+$('resetView').addEventListener('click',() => {
+  visor.grupo.rotation.set(0,0,0);
+  visor.camara.position.set(0,3,8);
+  visor.camara.lookAt(0,0,0);
+});
 
 update();
 </script>
