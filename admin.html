@@ -155,6 +155,31 @@ function categoryChanged(){
  category==='hilo'?'Ejemplo: Hilo':'Ejemplo: '+category;
 }
 
+ function previewMaterialImage(){
+ const file=document.getElementById('materialImage').files[0];
+ const preview=document.getElementById('imagePreview');
+
+ if(!file){
+  preview.style.display='none';
+  preview.src='';
+  return;
+ }
+
+ if(!file.type.startsWith('image/')){
+  alert('Selecciona una imagen válida.');
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  alert('La imagen no puede superar los 5 MB.');
+  document.getElementById('materialImage').value='';
+  preview.style.display='none';
+  return;
+ }
+
+ preview.src=URL.createObjectURL(file);
+ preview.style.display='block';
+}
 async function addMaterial(){
  const category=document.getElementById('category').value;
  const name=document.getElementById('name').value.trim();
@@ -204,27 +229,6 @@ async function addMaterial(){
  const file=document.getElementById('materialImage').files[0];
  const preview=document.getElementById('imagePreview');
 
- if(!file){
-  preview.style.display='none';
-  preview.src='';
-  return;
- }
-
- if(!file.type.startsWith('image/')){
-  alert('Selecciona una imagen válida.');
-  return;
- }
-
- if(file.size>5*1024*1024){
-  alert('La imagen no puede superar los 5 MB.');
-  document.getElementById('materialImage').value='';
-  preview.style.display='none';
-  return;
- }
-
- preview.src=URL.createObjectURL(file);
- preview.style.display='block';
-}
 async function loadMaterials(){
  const container=document.getElementById('materials');
  container.textContent='Cargando materiales...';
