@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEDUZZA | Administración</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f1eb;color:#29251f;font-family:Arial,sans-serif}
+header{background:#25221f;color:#e4d1ae;padding:25px;text-align:center}
+header h1{letter-spacing:8px;margin:0}
+header p{font-size:11px;letter-spacing:3px}
+main{max-width:950px;margin:30px auto;padding:15px}
+.card{background:white;padding:24px;border:1px solid #e7ded1;border-radius:12px;margin-bottom:20px}
+h2{font-size:18px}
+label{display:block;font-size:13px;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #ddd3c5;border-radius:7px;background:white}
+button{border:0;background:#29251f;color:white;padding:12px 17px;border-radius:7px;cursor:pointer;margin-top:12px}
+button:hover{background:#806b4d}
+.secondary{background:#806b4d}
+.danger{background:#9c4545}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.material{padding:14px;background:#f7f4ef;border-radius:8px;margin:10px 0}
+.material small{color:#777}
+.hidden{display:none}
+#status{font-size:13px;margin-top:12px;white-space:pre-wrap}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>MEDUZZA</h1>
+<p>PANEL DE ADMINISTRACIÓN</p>
+</header>
+
+<main>
+<section id="login" class="card">
+<h2>Acceso privado</h2>
+<p>Ingresa con tu cuenta administradora.</p>
+<label>Correo electrónico</label>
+<input id="email" type="email" placeholder="Tu correo">
+<label>Contraseña</label>
+<input id="password" type="password" placeholder="Tu contraseña">
+<button onclick="login()">Iniciar sesión</button>
+<div id="loginStatus"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Inventario MEDUZZA</h2>
+<p>Administra los materiales disponibles para tus clientes.</p>
+<button class="secondary" onclick="logout()">Cerrar sesión</button>
+</div>
+
+<div class="card">
+<h2>Agregar material</h2>
+
+<label>Categoría</label>
+<select id="category" onchange="categoryChanged()">
+<option value="hilo">Hilo</option>
+<option value="balin">Balín</option>
+<option value="neopreno">Neopreno</option>
+<option value="dije">Dije</option>
+</select>
+
+<label>Nombre o tipo</label>
+<input id="name" placeholder="Ejemplo: Balin Italiano">
+
+<div class="grid">
+<div>
+<label>Código (opcional)</label>
+<input id="code" placeholder="Ejemplo: D01">
+</div>
+<div>
+<label>Tamaño en mm (opcional)</label>
+<input id="size" type="number" step="0.1" placeholder="Ejemplo: 6">
+</div>
+</div>
+
+<label>Color (opcional)</label>
+<input id="color" placeholder="Ejemplo: Dorado">
+
+<label>Cantidad disponible</label>
+<input id="quantity" type="number" min="0" value="0">
+
+<button onclick="addMaterial()">Guardar material</button>
+<div id="status"></div>
+</div>
+
+<div class="card">
+<h2>Materiales registrados</h2>
+<button class="secondary" onclick="loadMaterials()">Actualizar lista</button>
+<div id="materials"></div>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://qtwwnlcosrkzugsmqsad.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_fsHIfGnF2PKZJ_1I1gnTAw__TSLUdnk";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const result=await db.auth.signInWithPassword({email,password});
+ if(result.error){
+  document.getElementById('loginStatus').textContent=result.error.message;
+  return;
+ }
+ await checkSession();
+}
+
+async function checkSession(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  document.getElementById('login').classList.remove('hidden');
+  document.getElementById('dashboard').classList.add('hidden');
+  return;
+ }
+ const {data,error}=await db.rpc('is_meduzza_admin');
+ if(error||data!==true){
+  await db.auth.signOut();
+  document.getElementById('loginStatus').textContent='Esta cuenta no tiene permisos de administrador.';
+  return;
+ }
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ loadMaterials();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+function categoryChanged(){
+ const category=document.getElementById('category').value;
+ document.getElementById('name').placeholder=
+ category==='hilo'?'Ejemplo: Hilo':'Ejemplo: '+category;
+}
+
+async function addMaterial(){
+ const category=document.getElementById('category').value;
+ const name=document.getElementById('name').value.trim();
+ const code=document.getElementById('code').value.trim().toUpperCase();
+ const size=document.getElementById('size').value;
+ const color=document.getElementById('color').value.trim();
+ const quantity=Number(document.getElementById('quantity').value);
+ const status=document.getElementById('status');
+
+ if(!name){status.textContent='Escribe el nombre del material.';return;}
+ if(!Number.isInteger(quantity)||quantity<0){
+  status.textContent='La cantidad debe ser un número entero igual o mayor que cero.';
+  return;
+ }
+
+ status.textContent='Guardando...';
+
+ const {data:material,error}=await db.from('materials').insert({
+  category,name,code:code||null,
+  size_mm:size?Number(size):null,
+  color:color||null,
+  active:quantity>0
+ }).select().single();
+
+ if(error){status.textContent='Error: '+error.message;return;}
+
+ const {error:inventoryError}=await db.from('material_inventory').insert({
+  material_id:material.id,
+  quantity
+ });
+
+ if(inventoryError){
+  status.textContent='Material creado, pero hubo un error guardando las existencias: '+inventoryError.message;
+  return;
+ }
+
+ status.textContent='¡Material guardado correctamente!';
+ document.getElementById('name').value='';
+ document.getElementById('code').value='';
+ document.getElementById('size').value='';
+ document.getElementById('color').value='';
+ document.getElementById('quantity').value='0';
+ loadMaterials();
+}
+
+async function loadMaterials(){
+ const container=document.getElementById('materials');
+ container.textContent='Cargando materiales...';
+
+ const {data,error}=await db.from('materials')
+ .select('*').order('id',{ascending:false});
+
+ if(error){container.textContent='Error: '+error.message;return;}
+
+ container.innerHTML='';
+ if(!data.length){container.textContent='Todavía no hay materiales.';return;}
+
+ data.forEach(m=>{
+  const div=document.createElement('div');
+  div.className='material';
+  const title=document.createElement('strong');
+  title.textContent=m.name;
+  const info=document.createElement('small');
+  info.textContent='Categoría: '+m.category+
+   ' | Código: '+(m.code||'—')+
+   ' | Tamaño: '+(m.size_mm||'—')+' mm'+
+   ' | Color: '+(m.color||'—')+
+   ' | '+(m.active?'Activo':'Inactivo');
+  const toggle=document.createElement('button');
+  toggle.className=m.active?'danger':'secondary';
+  toggle.textContent=m.active?'Desactivar':'Activar';
+  toggle.onclick=()=>toggleMaterial(m.id,!m.active);
+  div.append(title,document.createElement('br'),info,document.createElement('br'),toggle);
+  container.append(div);
+ });
+}
+
+async function toggleMaterial(id,active){
+ const {error}=await db.from('materials')
+ .update({active,updated_at:new Date().toISOString()})
+ .eq('id',id);
+ if(error)alert(error.message);
+ else loadMaterials();
+}
+
+db.auth.onAuthStateChange(()=>{});
+checkSession();
+</script>
+</body>
+</html>
