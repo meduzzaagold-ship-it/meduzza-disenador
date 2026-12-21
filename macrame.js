@@ -1,63 +1,61 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-/**
- * Genera una sección de macramé plano tradicional.
- * Los cordones laterales se cruzan alrededor de dos cordones centrales.
- */
 export function crearMacrame(escena, opciones = {}) {
   const {
     color = '#a52b30',
-    nudos = 28,
+    nudos = 36,
     radio = 1.8,
-    grosor = 0.045
+    grosor = 0.035
   } = opciones;
 
   const grupo = new THREE.Group();
-  escena.add(grupo);
+  const base = new THREE.Color(color);
 
   const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.88,
+    color: base,
+    roughness: 0.82,
     metalness: 0
   });
 
   const materialLuz = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(color).multiplyScalar(1.18),
-    roughness: 0.9
+    color: base.clone().multiplyScalar(1.2),
+    roughness: 0.78
   });
 
   const materialSombra = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(color).multiplyScalar(0.78),
+    color: base.clone().multiplyScalar(0.65),
     roughness: 0.9
   });
 
-  const segmentos = 12;
   const paso = (Math.PI * 2) / nudos;
+  const ancho = radio * paso * 0.43;
+  const alto = grosor * 1.5;
 
-  // Construye un cordón siguiendo una curva.
-  function cordon(puntos, grosorCordón, mat) {
-    const curva = new THREE.CatmullRomCurve3(puntos);
+  function crearCordon(puntos, radioCordon, mat) {
+    const curva = new THREE.CatmullRomCurve3(
+      puntos,
+      false,
+      'centripetal'
+    );
+
     const geometria = new THREE.TubeGeometry(
       curva,
-      Math.max(24, puntos.length * 4),
-      grosorCordón,
-      segmentos,
+      Math.max(16, puntos.length * 8),
+      radioCordon,
+      8,
       false
     );
 
-    const malla = new THREE.Mesh(geometria, mat);
-    grupo.add(malla);
-    return malla;
+    grupo.add(new THREE.Mesh(geometria, mat));
   }
 
-  // Dos cordones centrales que recorren toda la manilla.
-  function crearNucleo(desplazamiento) {
+  // Dos cordones centrales paralelos.
+  for (const desplazamiento of [-grosor * 0.65, grosor * 0.65]) {
     const puntos = [];
 
-    for (let i = 0; i <= 500; i++) {
-      const t = (i / 500) * Math.PI * 2;
-
+    for (let i = 0; i <= 240; i++) {
+      const t = (i / 240) * Math.PI * 2;
       puntos.push(new THREE.Vector3(
         (radio + desplazamiento) * Math.cos(t),
         0,
@@ -68,41 +66,36 @@ export function crearMacrame(escena, opciones = {}) {
     const curva = new THREE.CatmullRomCurve3(puntos);
     const geometria = new THREE.TubeGeometry(
       curva,
-      500,
-      grosor * 0.65,
-      10,
+      240,
+      grosor * 0.55,
+      8,
       false
     );
 
     grupo.add(new THREE.Mesh(geometria, materialSombra));
   }
 
-  crearNucleo(-grosor * 0.7);
-  crearNucleo(grosor * 0.7);
-
-  // Cada nudo se construye como dos medios nudos entrelazados.
+  // Nudos planos repetidos alrededor de la pulsera.
   for (let i = 0; i < nudos; i++) {
-    const t = i * paso;
+    const angulo = i * paso;
+
     const centro = new THREE.Vector3(
-      radio * Math.cos(t),
+      radio * Math.cos(angulo),
       0,
-      radio * Math.sin(t)
+      radio * Math.sin(angulo)
     );
 
     const tangente = new THREE.Vector3(
-      -Math.sin(t),
+      -Math.sin(angulo),
       0,
-      Math.cos(t)
+      Math.cos(angulo)
     );
 
     const radial = new THREE.Vector3(
-      Math.cos(t),
+      Math.cos(angulo),
       0,
-      Math.sin(t)
+      Math.sin(angulo)
     );
-
-    const ancho = paso * radio * 0.43;
-    const alto = grosor * 1.65;
 
     function punto(x, y, z) {
       return centro.clone()
@@ -111,29 +104,41 @@ export function crearMacrame(escena, opciones = {}) {
         .add(new THREE.Vector3(0, y, 0));
     }
 
-    // Cordón izquierdo: pasa por encima y rodea el núcleo.
-    const izquierda = [
-      punto(-ancho, 0, 0),
-      punto(-ancho * 0.65, alto, grosor),
-      punto(-ancho * 0.15, alto * 1.5, grosor * 1.5),
-      punto(ancho * 0.15, alto * 0.7, grosor),
-      punto(ancho * 0.5, -alto * 0.5, 0),
-      punto(ancho, 0, 0)
+    // Primera mitad del nudo cuadrado.
+    const primeraMitad = [
+      punto(-ancho, 0, -grosor),
+      punto(-ancho * 0.75, alto, -grosor),
+      punto(-ancho * 0.25, alto, 0),
+      punto(ancho * 0.25, alto, grosor),
+      punto(ancho * 0.75, 0, grosor),
+      punto(ancho, 0, grosor)
     ];
 
-    // Cordón derecho: cruza en sentido contrario.
-    const derecha = [
-      punto(ancho, 0, 0),
-      punto(ancho * 0.65, alto, -grosor),
-      punto(ancho * 0.15, alto * 1.5, -grosor * 1.5),
-      punto(-ancho * 0.15, alto * 0.7, -grosor),
-      punto(-ancho * 0.5, -alto * 0.5, 0),
-      punto(-ancho, 0, 0)
+    // Segunda mitad: cruce en sentido contrario.
+    const segundaMitad = [
+      punto(ancho, 0, -grosor),
+      punto(ancho * 0.75, -alto, -grosor),
+      punto(ancho * 0.25, -alto, 0),
+      punto(-ancho * 0.25, -alto, grosor),
+      punto(-ancho * 0.75, 0, grosor),
+      punto(-ancho, 0, grosor)
     ];
 
-    cordon(izquierda, grosor, materialLuz);
-    cordon(derecha, grosor, material);
+    crearCordon(
+      primeraMitad,
+      grosor,
+      materialLuz
+    );
+
+    crearCordon(
+      segundaMitad,
+      grosor,
+      material
+    );
   }
+
+  grupo.rotation.x = -0.12;
+  escena.add(grupo);
 
   return grupo;
 }
