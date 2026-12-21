@@ -3,244 +3,281 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 export function crearVisor3D(contenedor) {
   const escena = new THREE.Scene();
-  escena.background = new THREE.Color('#f7f4ef');
+  escena.background = new THREE.Color('#eee7dc');
 
-  const camara = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camara.position.set(0, 3.8, 7);
-  camara.lookAt(0, 0, 0);
+  const camara = new THREE.PerspectiveCamera(
+    32,
+    contenedor.clientWidth / contenedor.clientHeight,
+    0.1,
+    100
+  );
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  camara.position.set(0, 3.5, 7.5);
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false
+  });
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setSize(contenedor.clientWidth, contenedor.clientHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   contenedor.innerHTML = '';
   contenedor.appendChild(renderer.domElement);
 
-  escena.add(new THREE.HemisphereLight(0xffffff, 0x8a7560, 2));
+  escena.add(new THREE.HemisphereLight(0xffffff, 0xb5a18b, 2));
 
-  const luz = new THREE.DirectionalLight(0xffffff, 3.5);
-  luz.position.set(3, 6, 5);
-  luz.castShadow = true;
-  escena.add(luz);
+  const luz1 = new THREE.DirectionalLight(0xffffff, 3);
+  luz1.position.set(4, 6, 5);
+  escena.add(luz1);
 
-  const relleno = new THREE.PointLight(0xffdca5, 35);
-  relleno.position.set(-4, 2, -3);
-  escena.add(relleno);
+  const luz2 = new THREE.DirectionalLight(0xffdfb0, 2);
+  luz2.position.set(-5, 3, -3);
+  escena.add(luz2);
+
+  const luz3 = new THREE.PointLight(0xffffff, 1.5);
+  luz3.position.set(0, 5, 0);
+  escena.add(luz3);
 
   const grupo = new THREE.Group();
   escena.add(grupo);
 
-  const suelo = new THREE.Mesh(
-    new THREE.CircleGeometry(4, 64),
-    new THREE.MeshStandardMaterial({
-      color: '#eee5d9',
-      roughness: 1
-    })
-  );
-  suelo.rotation.x = -Math.PI / 2;
-  suelo.position.y = -0.65;
-  suelo.receiveShadow = true;
-  escena.add(suelo);
+  const radio = 1.8;
 
-  const R = 1.85;
-
-  const colores = {
-    Rojo: '#bd2635',
-    Blanco: '#f3eee3',
-    Negro: '#292622'
-  };
-
-  const neoprenos = {
-    Amarillo: '#e9c43d',
-    'Azul Petróleo': '#176878',
-    'Azul Rey': '#244bba',
-    Beige: '#d4bd9d',
-    Blanco: '#f4f0e8',
-    Lila: '#b99acb',
-    Negro: '#292622',
-    Rojo: '#c52f35',
-    Rosado: '#e99eb6',
-    Verde: '#57936b'
-  };
-
-  function materialHilo(color) {
+  function materialMetal(color = '#d6ad65') {
     return new THREE.MeshStandardMaterial({
       color,
-      roughness: 0.88
+      metalness: 0.95,
+      roughness: 0.2
     });
   }
 
-  function limpiar() {
-    while (grupo.children.length) {
-      const objeto = grupo.children[0];
-      grupo.remove(objeto);
-      objeto.geometry?.dispose();
-      if (Array.isArray(objeto.material)) {
-        objeto.material.forEach(m => m.dispose());
-      } else {
-        objeto.material?.dispose();
-      }
-    }
+  function colorHilo(color) {
+    const colores = {
+      Rojo: '#a52b30',
+      Blanco: '#eee9df',
+      Negro: '#252525'
+    };
+    return colores[color] || '#a52b30';
   }
 
-  function crearTrenza(color, fase, vueltas, grosor) {
-    const puntos = [];
-    const cantidad = 1800;
+  function limpiar() {
+    grupo.traverse(obj => {
+      if (obj.geometry) obj.geometry.dispose();
 
-    for (let i = 0; i <= cantidad; i++) {
-      const t = i / cantidad * Math.PI * 2;
-      const ondulacion = Math.sin(t * vueltas + fase);
+      if (obj.material) {
+        if (Array.isArray(obj.material)) {
+          obj.material.forEach(m => m.dispose());
+        } else {
+          obj.material.dispose();
+        }
+      }
+    });
+
+    grupo.clear();
+  }
+
+  // Base de hilo trenzado alrededor de la muñeca
+  function crearTrenza(color, fase, grosor, frecuencia) {
+    const puntos = [];
+
+    const segmentos = 500;
+
+    for (let i = 0; i <= segmentos; i++) {
+      const t = (i / segmentos) * Math.PI * 2;
+
+      const onda = Math.sin(t * frecuencia + fase) * 0.045;
+      const radioActual = radio + onda;
 
       puntos.push(new THREE.Vector3(
-        Math.cos(t) * (R + ondulacion * 0.045),
-        Math.sin(t * vueltas + fase) * 0.045,
-        Math.sin(t) * (R + ondulacion * 0.045)
+        Math.cos(t) * radioActual,
+        Math.sin(t * frecuencia + fase) * 0.035,
+        Math.sin(t) * radioActual
       ));
     }
 
     const curva = new THREE.CatmullRomCurve3(puntos);
+
     const geometria = new THREE.TubeGeometry(
-      curva, 1800, grosor, 8, false
+      curva,
+      500,
+      grosor,
+      8,
+      false
     );
 
-    const hilo = new THREE.Mesh(geometria, materialHilo(color));
-    hilo.castShadow = true;
+    const material = new THREE.MeshStandardMaterial({
+      color: colorHilo(color),
+      roughness: 0.82,
+      metalness: 0
+    });
+
+    const hilo = new THREE.Mesh(geometria, material);
     grupo.add(hilo);
   }
 
-  function crearBalines(material, cantidad) {
-    const oro = new THREE.MeshStandardMaterial({
-      color: material.name.toLowerCase().includes('rosado')
-        ? '#d9a1a9' : '#d6ad59',
-      metalness: 0.92,
-      roughness: 0.2
-    });
+  // Pequeñas fibras superficiales para dar textura al hilo
+  function crearFibra(color, fase, grosor, frecuencia) {
+    const puntos = [];
 
-    const piezas = Math.min(cantidad, 80);
+    for (let i = 0; i <= 400; i++) {
+      const t = (i / 400) * Math.PI * 2;
+      const r = radio + Math.sin(t * frecuencia + fase) * 0.045;
 
-    for (let i = 0; i < piezas; i++) {
-      const a = i / piezas * Math.PI * 2;
-      const pieza = new THREE.Mesh(
-        new THREE.SphereGeometry(0.105, 32, 24),
-        oro
-      );
-
-      pieza.scale.set(1, 1, 1);
-      pieza.position.set(
-        Math.cos(a) * R,
-        0.10,
-        Math.sin(a) * R
-      );
-
-      pieza.castShadow = true;
-      grupo.add(pieza);
+      puntos.push(new THREE.Vector3(
+        Math.cos(t) * (r + 0.012),
+        Math.sin(t * frecuencia + fase) * 0.035,
+        Math.sin(t) * (r + 0.012)
+      ));
     }
-  }
 
-  function crearNeoprenos(material, cantidad) {
-    const nombreColor = material.name
-      .replace(/^Neopreno (liso|ranurado) /, '')
-      .replace(/ \d+ mm$/, '');
+    const curva = new THREE.CatmullRomCurve3(puntos);
 
-    const color = neoprenos[nombreColor] || '#777777';
-    const ranurado = material.name.includes('ranurado');
-
-    const acabado = new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.48
-    });
-
-    const piezas = Math.min(cantidad, 60);
-
-    for (let i = 0; i < piezas; i++) {
-      const a = i / piezas * Math.PI * 2;
-      const pieza = new THREE.Mesh(
-        new THREE.TorusGeometry(0.09, 0.055, 12, 24),
-        acabado
-      );
-
-      pieza.position.set(
-        Math.cos(a) * R,
-        0.10,
-        Math.sin(a) * R
-      );
-      pieza.rotation.x = Math.PI / 2;
-      pieza.castShadow = true;
-      grupo.add(pieza);
-
-      if (ranurado) {
-        const aro = new THREE.Mesh(
-          new THREE.TorusGeometry(0.09, 0.009, 8, 24),
-          new THREE.MeshStandardMaterial({
-            color: '#333333',
-            roughness: 0.7
-          })
-        );
-        aro.position.copy(pieza.position);
-        aro.rotation.copy(pieza.rotation);
-        grupo.add(aro);
-      }
-    }
-  }
-
-  function crearDije(material) {
-    const oro = new THREE.MeshStandardMaterial({
-      color: '#d6ad59',
-      metalness: 0.95,
-      roughness: 0.18
-    });
-
-    const dije = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.20, 1),
-      oro
+    const geometria = new THREE.TubeGeometry(
+      curva,
+      400,
+      grosor,
+      5,
+      false
     );
 
-    dije.position.set(0, -0.23, R);
-    dije.castShadow = true;
+    const material = new THREE.MeshStandardMaterial({
+      color: colorHilo(color),
+      roughness: 0.95
+    });
+
+    grupo.add(new THREE.Mesh(geometria, material));
+  }
+
+  function crearBalines(item) {
+    const cantidad = Math.min(Number(item.quantity) || 1, 80);
+    const radioBalin = Math.max(
+      0.045,
+      Math.min(0.11, (parseFloat(item.size) || 5) * 0.012)
+    );
+
+    let color = '#d5a64b';
+
+    if ((item.name || '').toLowerCase().includes('rosado')) {
+      color = '#d99a9d';
+    }
+
+    const geometria = new THREE.SphereGeometry(radioBalin, 24, 20);
+    const material = materialMetal(color);
+
+    for (let i = 0; i < cantidad; i++) {
+      const t = (i / cantidad) * Math.PI * 2;
+
+      const esfera = new THREE.Mesh(geometria, material.clone());
+
+      esfera.position.set(
+        Math.cos(t) * radio,
+        0,
+        Math.sin(t) * radio
+      );
+
+      esfera.scale.set(1, 1, 1);
+      grupo.add(esfera);
+    }
+  }
+
+  function crearNeoprenos(item) {
+    const cantidad = Math.min(Number(item.quantity) || 1, 60);
+    const colores = {
+      Amarillo: '#e5bd39',
+      'Azul Petróleo': '#155b66',
+      'Azul Rey': '#1648a0',
+      Beige: '#c8ad87',
+      Blanco: '#eee9df',
+      Lila: '#a88bbd',
+      Negro: '#222222',
+      Rojo: '#a52b30',
+      Rosado: '#d78fa4',
+      Verde: '#54865a'
+    };
+
+    const color = colores[item.color] || '#333333';
+
+    const geometria = new THREE.TorusGeometry(
+      0.085,
+      0.045,
+      16,
+      32
+    );
+
+    const material = new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.48,
+      metalness: 0.05
+    });
+
+    for (let i = 0; i < cantidad; i++) {
+      const t = (i / cantidad) * Math.PI * 2;
+
+      const pieza = new THREE.Mesh(geometria, material.clone());
+
+      pieza.position.set(
+        Math.cos(t) * radio,
+        0,
+        Math.sin(t) * radio
+      );
+
+      pieza.rotation.y = -t;
+      grupo.add(pieza);
+    }
+  }
+
+  function crearDije(item) {
+    const geometria = new THREE.OctahedronGeometry(0.16, 1);
+    const material = materialMetal('#d6ad65');
+
+    const dije = new THREE.Mesh(geometria, material);
+
+    dije.position.set(0, 0.12, radio);
     grupo.add(dije);
   }
 
   function actualizar(diseno = {}) {
     limpiar();
 
-    const hilos = diseno.threads?.length
-      ? diseno.threads
-      : ['Beige'];
+    const tejidos = {
+      Zigzag: 14,
+      'Macramé': 20,
+      'Macramé doble': 24,
+      ADN: 28,
+      'Nudos de protección': 16
+    };
 
-    const tejido = diseno.weave || 'Macramé';
+    const frecuencia = tejidos[diseno.weave] || 20;
+    const hilos = diseno.threads?.length ? diseno.threads : ['Rojo'];
 
     hilos.forEach((color, i) => {
-      const vueltas = tejido === 'ADN' ? 24 :
-        tejido === 'Zigzag' ? 38 :
-        tejido === 'Macramé doble' ? 52 : 42;
+      const fase = (i / hilos.length) * Math.PI;
 
       crearTrenza(
-        colores[color] || '#bda98c',
-        i * 2.1,
-        vueltas,
-        hilos.length > 1 ? 0.038 : 0.055
+        color,
+        fase,
+        hilos.length > 1 ? 0.055 : 0.075,
+        frecuencia
+      );
+
+      crearFibra(
+        color,
+        fase + 0.5,
+        0.012,
+        frecuencia
       );
     });
 
-    if (tejido === 'Macramé doble') {
-      crearTrenza('#c9a66d', 1.5, 52, 0.025);
-    }
-
     (diseno.materials || []).forEach(item => {
-      if (item.type === 'Balin') {
-        crearBalines(item, item.qty);
-      }
-
-      if (item.type === 'Neopreno') {
-        crearNeoprenos(item, item.qty);
-      }
+      if (item.type === 'Balín') crearBalines(item);
+      if (item.type === 'Neopreno') crearNeoprenos(item);
 
       if (item.type === 'Dije') {
-        for (let i = 0; i < Math.min(item.qty, 5); i++) {
+        for (let i = 0; i < Math.min(item.quantity, 5); i++) {
           crearDije(item);
         }
       }
@@ -251,66 +288,64 @@ export function crearVisor3D(contenedor) {
   let anteriorX = 0;
   let anteriorY = 0;
 
-  renderer.domElement.style.width = '100%';
-  renderer.domElement.style.height = '100%';
-  renderer.domElement.style.display = 'block';
-  renderer.domElement.style.cursor = 'grab';
-  renderer.domElement.style.touchAction = 'none';
-
   renderer.domElement.addEventListener('pointerdown', e => {
     arrastrando = true;
     anteriorX = e.clientX;
     anteriorY = e.clientY;
     renderer.domElement.setPointerCapture(e.pointerId);
-    renderer.domElement.style.cursor = 'grabbing';
   });
 
   renderer.domElement.addEventListener('pointermove', e => {
     if (!arrastrando) return;
 
-    grupo.rotation.y += (e.clientX - anteriorX) * 0.009;
-    grupo.rotation.x += (e.clientY - anteriorY) * 0.005;
+    grupo.rotation.y += (e.clientX - anteriorX) * 0.008;
+    grupo.rotation.x += (e.clientY - anteriorY) * 0.004;
 
     anteriorX = e.clientX;
     anteriorY = e.clientY;
   });
 
-  function soltar() {
+  renderer.domElement.addEventListener('pointerup', () => {
     arrastrando = false;
-    renderer.domElement.style.cursor = 'grab';
-  }
+  });
 
-  renderer.domElement.addEventListener('pointerup', soltar);
-  renderer.domElement.addEventListener('pointercancel', soltar);
+  renderer.domElement.addEventListener('pointercancel', () => {
+    arrastrando = false;
+  });
 
   renderer.domElement.addEventListener('wheel', e => {
     e.preventDefault();
-    camara.position.z = THREE.MathUtils.clamp(
-      camara.position.z + e.deltaY * 0.004,
-      4,
-      11
-    );
+
+    camara.position.z += e.deltaY * 0.004;
+    camara.position.z = Math.max(4, Math.min(11, camara.position.z));
   }, { passive: false });
 
-  function ajustarTamano() {
-    const ancho = contenedor.clientWidth || 350;
-    const alto = contenedor.clientHeight || 350;
-    camara.aspect = ancho / alto;
-    camara.updateProjectionMatrix();
-    renderer.setSize(ancho, alto);
-  }
+  const observador = new ResizeObserver(() => {
+    const width = contenedor.clientWidth;
+    const height = contenedor.clientHeight;
 
-  const observador = new ResizeObserver(ajustarTamano);
+    if (!width || !height) return;
+
+    camara.aspect = width / height;
+    camara.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  });
+
   observador.observe(contenedor);
-  ajustarTamano();
 
   function animar() {
     requestAnimationFrame(animar);
     renderer.render(escena, camara);
   }
 
-  actualizar();
+  camara.lookAt(0, 0, 0);
   animar();
 
-  return { actualizar, escena, camara, renderer, grupo };
+  return {
+    actualizar,
+    escena,
+    camara,
+    renderer,
+    grupo
+  };
 }
