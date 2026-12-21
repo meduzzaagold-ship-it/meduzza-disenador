@@ -180,6 +180,7 @@ function categoryChanged(){
  preview.src=URL.createObjectURL(file);
  preview.style.display='block';
 }
+
 async function addMaterial(){
  const category=document.getElementById('category').value;
  const name=document.getElementById('name').value.trim();
@@ -188,23 +189,66 @@ async function addMaterial(){
  const color=document.getElementById('color').value.trim();
  const quantity=Number(document.getElementById('quantity').value);
  const status=document.getElementById('status');
+ const imageFile=document.getElementById('materialImage').files[0];
 
- if(!name){status.textContent='Escribe el nombre del material.';return;}
+ if(!name){
+  status.textContent='Escribe el nombre del material.';
+  return;
+ }
+
  if(!Number.isInteger(quantity)||quantity<0){
   status.textContent='La cantidad debe ser un número entero igual o mayor que cero.';
   return;
  }
 
+ if(imageFile && !['image/jpeg','image/png','image/webp'].includes(imageFile.type)){
+  status.textContent='Usa una imagen JPG, PNG o WEBP.';
+  return;
+ }
+
+ if(imageFile && imageFile.size>5*1024*1024){
+  status.textContent='La imagen no puede superar los 5 MB.';
+  return;
+ }
+
  status.textContent='Guardando...';
 
+ let imageUrl=null;
+
+ if(imageFile){
+  const extension=imageFile.name.split('.').pop().toLowerCase();
+  const filePath=`${category}/${Date.now()}.${extension}`;
+
+  const {error:uploadError}=await db.storage
+   .from('materiales')
+   .upload(filePath,imageFile);
+
+  if(uploadError){
+   status.textContent='Error subiendo imagen: '+uploadError.message;
+   return;
+  }
+
+  const {data:urlData}=db.storage
+   .from('materiales')
+   .getPublicUrl(filePath);
+
+  imageUrl=urlData.publicUrl;
+ }
+
  const {data:material,error}=await db.from('materials').insert({
-  category,name,code:code||null,
+  category,
+  name,
+  code:code||null,
   size_mm:size?Number(size):null,
   color:color||null,
+  image_url:imageUrl,
   active:quantity>0
  }).select().single();
 
- if(error){status.textContent='Error: '+error.message;return;}
+ if(error){
+  status.textContent='Error guardando material: '+error.message;
+  return;
+ }
 
  const {error:inventoryError}=await db.from('material_inventory').insert({
   material_id:material.id,
@@ -217,11 +261,18 @@ async function addMaterial(){
  }
 
  status.textContent='¡Material guardado correctamente!';
+
  document.getElementById('name').value='';
  document.getElementById('code').value='';
  document.getElementById('size').value='';
  document.getElementById('color').value='';
  document.getElementById('quantity').value='0';
+ document.getElementById('materialImage').value='';
+
+ const preview=document.getElementById('imagePreview');
+ preview.src='';
+ preview.style.display='none';
+
  loadMaterials();
 }
 
