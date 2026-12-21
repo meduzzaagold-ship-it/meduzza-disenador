@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEDUZZA | Prueba de tejido</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:28px 16px;
+ background:#f7f4ef;color:#292622;
+ font-family:Arial,sans-serif;text-align:center
+}
+h1{letter-spacing:7px;font-size:25px}
+p{color:#777}
+.panel{
+ max-width:850px;margin:25px auto;padding:20px;
+ background:#fff;border-radius:16px;
+ box-shadow:0 5px 25px #0000000d
+}
+canvas{
+ width:100%;max-width:760px;
+ height:auto;border-radius:10px;
+ background:#eee5d9
+}
+button{
+ padding:11px 18px;margin:6px;
+ border:1px solid #c9bba8;border-radius:25px;
+ background:white;cursor:pointer
+}
+button:focus{outline:2px solid #98744f}
+</style>
+</head>
+<body>
+<h1>MEDUZZA</h1>
+<p>Estudio visual · Tejido macramé</p>
+
+<div class="panel">
+ <h3>Textura del cordón</h3>
+ <canvas id="texture" width="900" height="360"></canvas>
+ <div>
+  <button onclick="cambiar('#a52b30')">Rojo</button>
+  <button onclick="cambiar('#eee9df')">Blanco</button>
+  <button onclick="cambiar('#202020')">Negro</button>
+ </div>
+ <p>Prueba visual del entrelazado de los cordones.</p>
+</div>
+
+<script>
+const canvas=document.getElementById('texture');
+const ctx=canvas.getContext('2d');
+let color='#a52b30';
+
+function tono(hex, cambio){
+ const n=parseInt(hex.slice(1),16);
+ const r=Math.max(0,Math.min(255,(n>>16)+cambio));
+ const g=Math.max(0,Math.min(255,((n>>8)&255)+cambio));
+ const b=Math.max(0,Math.min(255,(n&255)+cambio));
+ return `rgb(${r},${g},${b})`;
+}
+
+function cordon(puntos, grosor, base){
+ ctx.beginPath();
+ ctx.moveTo(puntos[0][0],puntos[0][1]);
+ for(let i=1;i<puntos.length;i++){
+  ctx.lineTo(puntos[i][0],puntos[i][1]);
+ }
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ ctx.strokeStyle='#17120f';
+ ctx.lineWidth=grosor+5;
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(puntos[0][0],puntos[0][1]);
+ for(let i=1;i<puntos.length;i++){
+  ctx.lineTo(puntos[i][0],puntos[i][1]);
+ }
+ ctx.strokeStyle=tono(base,-35);
+ ctx.lineWidth=grosor;
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(puntos[0][0]-1,puntos[0][1]-2);
+ for(let i=1;i<puntos.length;i++){
+  ctx.lineTo(puntos[i][0]-1,puntos[i][1]-2);
+ }
+ ctx.strokeStyle=tono(base,35);
+ ctx.lineWidth=grosor*.34;
+ ctx.stroke();
+}
+
+function dibujar(){
+ ctx.clearRect(0,0,900,360);
+ ctx.fillStyle='#e9dfd2';
+ ctx.fillRect(0,0,900,360);
+
+ const paso=42;
+ for(let x=-100;x<1000;x+=paso){
+  for(let lado=0;lado<2;lado++){
+   const puntos=[];
+   for(let j=0;j<=12;j++){
+    const t=j/12;
+    const y=lado===0
+      ? 75+t*210+Math.sin(t*Math.PI*2)*19
+      : 285-t*210+Math.sin(t*Math.PI*2)*19;
+    const xx=x+t*paso;
+    puntos.push([xx,y]);
+   }
+   cordon(puntos,19,color);
+  }
+ }
+
+ // Hilos centrales
+ for(let y of [160,181]){
+  cordon([[-20,y],[920,y]],7,tono(color,-12));
+ }
+}
+
+function cambiar(nuevo){
+ color=nuevo;
+ dibujar();
+}
+dibujar();
+</script>
+</body>
+</html>
