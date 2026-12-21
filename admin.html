@@ -81,6 +81,18 @@ button:hover{background:#806b4d}
 
 <label>Color (opcional)</label>
 <input id="color" placeholder="Ejemplo: Dorado">
+ <label>Fotografía del material</label>
+<input
+  id="materialImage"
+  type="file"
+  accept="image/png,image/jpeg,image/webp"
+  onchange="previewMaterialImage()"
+>
+
+<img
+  id="imagePreview"
+  style="display:none;width:130px;height:130px;object-fit:cover;border-radius:12px;margin-top:10px;"
+>
 
 <label>Cantidad disponible</label>
 <input id="quantity" type="number" min="0" value="0">
