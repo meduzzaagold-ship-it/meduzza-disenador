@@ -115,15 +115,31 @@ const SUPABASE_KEY = "sb_publishable_fsHIfGnF2PKZJ_1I1gnTAw__TSLUdnk";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+
 async function login(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
- const result=await db.auth.signInWithPassword({email,password});
- if(result.error){
-  document.getElementById('loginStatus').textContent=result.error.message;
-  return;
+ const status=document.getElementById('loginStatus');
+
+ status.textContent='Ingresando...';
+
+ try {
+  const result=await db.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(result.error){
+   status.textContent='Error: '+result.error.message;
+   return;
+  }
+
+  status.textContent='Acceso correcto. Cargando panel...';
+  await checkSession();
+
+ } catch(error) {
+  status.textContent='Error inesperado: '+error.message;
  }
- await checkSession();
 }
 
 async function checkSession(){
